@@ -1,0 +1,18 @@
+/* public/styles.css */
+#drop-area {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background: white;
+}
+#drop-area.dragover {
+  border: 2px dashed #0d6efd;
+  background: #f8fbff;
+}
+pre { font-size: 0.9rem; }
+@media(max-width:768px) {
+  main.container { padding: 1rem; }
+}
