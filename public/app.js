@@ -35,7 +35,7 @@ dropArea.addEventListener('drop', (e) => {
     document.getElementById('drop-text').textContent = file.name;
   }
 });
-dropArea.addEventListener('click', () => fileElem.click());
+// dropArea.addEventListener('click', () => fileElem.click());
 
 uploadBtn.addEventListener('click', async () => {
   errorMsg.textContent = '';

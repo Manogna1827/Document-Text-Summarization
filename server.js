@@ -1,4 +1,4 @@
-// ✅ server.js — FULLY FIXED FOR OPENAI RESPONSES API (FINAL VERSION)
+// server.js — FULLY FIXED FOR OPENAI RESPONSES API (FINAL VERSION)
 
 require("dotenv").config();
 const express = require("express");
@@ -15,11 +15,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static("public"));
 
-// ✅ Create uploads directory if missing
+//  Create uploads directory if missing
 const uploadDir = path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
 
-// ✅ Multer configuration
+// Multer configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) =>
@@ -27,23 +27,23 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// ✅ Extract text from PDF or Image
+// Extract text from PDF or Image
 async function extractText(filePath, mimeType) {
   const ext = path.extname(filePath).toLowerCase();
 
-  // ✅ PDF extraction
+  // PDF extraction
   if (mimeType === "application/pdf" || ext === ".pdf") {
     const dataBuffer = fs.readFileSync(filePath);
     const data = await pdfParse(dataBuffer);
     return data.text;
   }
 
-  // ✅ Image OCR
+  // Image OCR
   const { data: { text } } = await Tesseract.recognize(filePath, "eng");
   return text;
 }
 
-// ✅ FINAL FIXED SUMMARY FUNCTION (100% WORKING)
+// FINAL FIXED SUMMARY FUNCTION (100% WORKING)
 async function generateSummary(text, length = "medium") {
   const lengthMap = {
     short: "3–4 sentences",
@@ -52,14 +52,15 @@ async function generateSummary(text, length = "medium") {
   };
 
   const prompt = `
-Summarize the following document.
+You are a professional document summarizer.
 
-Requirements:
-1. Provide a ${lengthMap[length]} summary.
-2. Provide 3–6 bullet key points.
-3. Provide 3 improvement suggestions.
+Summarize the following document using these rules:
+1. Summary length must be: ${lengthMap[length]}.
+2. This rule is STRICT — do NOT shorten or compress below the requested length.
+3. Provide ${length === "short" ? "2–3" : length === "medium" ? "4–6" : "6–10"} detailed bullet key points.
+4. Provide 3 improvement suggestions.
 
-Return ONLY valid JSON:
+Return ONLY valid JSON in this format:
 {
   "summary": "",
   "key_points": [],
@@ -87,13 +88,13 @@ ${text.slice(0, 20000)}
     }
   );
 
-  // ✅ FIX: Correct extraction for Responses API
+  //  FIX: Correct extraction for Responses API
   const rawText = response.data.output[0].content[0].text;
 
   return JSON.parse(rawText.trim());
 }
 
-// ✅ Upload + Summarize Route
+// Upload + Summarize Route
 app.post("/api/upload", upload.single("file"), async (req, res) => {
   try {
     if (!req.file)
@@ -103,7 +104,7 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
     const mime = req.file.mimetype;
     const length = req.body.length || "medium";
 
-    // ✅ Extract text
+    // Extract text
     const text = await extractText(filePath, mime);
 
     if (!text.trim())
@@ -112,7 +113,7 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
     console.log("✅ Extracted text length:", text.length);
     console.log("✅ Sending request to OpenAI...");
 
-    // ✅ Generate summary
+    // Generate summary
     const summaryData = await generateSummary(text, length);
 
     fs.unlinkSync(filePath); // delete uploaded file after processing
@@ -133,10 +134,10 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
   }
 });
 
-// ✅ Test route
+//  Test route
 app.get("/api/ping", (req, res) => res.json({ status: "ok" }));
 
-// ✅ Start server
+//  Start server
 app.listen(process.env.PORT || 3000, () =>
   console.log("✅ Server running on port", process.env.PORT || 3000)
 );
